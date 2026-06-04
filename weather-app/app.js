@@ -1,67 +1,94 @@
-const yargs = require("yargs");
-const chalk = require("chalk");
+// Imported yargs,chalk and hideBin
 
-/*
-Written Response:
+import yargs from "yargs";
+import { hideBin } from "yargs/helpers";
+import chalk from "chalk";
 
-package.json helps manage the project by listing important information about the app
-and the dependencies it needs, such as yargs and chalk. This allows other developers
-to install the same packages needed to run the project.
+// Parse command line arguments
 
-The node_modules folder should not be included in version control because it can be
-very large and can be recreated by npm. Instead of uploading node_modules to GitHub,
-we list dependencies in package.json.
-
-Running npm install reinstalls all dependencies listed in package.json. This is
-important in collaborative projects because anyone who clones the repo can run
-npm install and get the packages needed to make the app work.
-*/
-
-const weatherData = {
-  "New York": {
-    temperature: "72°F",
-    condition: "Partly cloudy",
-    humidity: "60%"
-  },
-  "Chicago": {
-    temperature: "68°F",
-    condition: "Windy",
-    humidity: "55%"
-  },
-  "Miami": {
-    temperature: "85°F",
-    condition: "Sunny",
-    humidity: "70%"
-  },
-  "St. Louis": {
-    temperature: "75°F",
-    condition: "Clear skies",
-    humidity: "58%"
-  }
-};
-
-const argv = yargs
+const argv = yargs(hideBin(process.argv))
   .option("city", {
-    alias: "c",
-    description: "City name to get weather for",
+    describe: "City name",
     type: "string",
-    demandOption: true
+    demandOption: true,
   })
-  .help()
   .argv;
 
-function getWeather(city) {
-  return weatherData[city] || {
-    temperature: "Unavailable",
-    condition: "No simulated data found for this city",
-    humidity: "Unavailable"
+//validation
+
+function validateAndGetWeather(city) {
+  if (!city || city.trim() === "") {
+    console.log(chalk.red.bold("Error: Please provide a city name."));
+    process.exit(1);
+  }
+
+  if (!isNaN(city)) {
+    console.log(chalk.red.bold("Error: City name cannot be a number."));
+    process.exit(1);
+  }
+
+  // Convert user input to lowercase
+  const cityLower = city.toLowerCase();
+
+  // FIXED: all keys are lowercase for case‑insensitive lookup
+
+  const data = {
+    fairbanks_alaska:-20,
+    seattle:65,
+    ofallon :82,
+    losvegas:100,
   };
+
+  const weather = data[cityLower];
+  if (weather === undefined) {
+    console.log(chalk.red.bold("Error: City not found in weather database."));
+    process.exit(1);
+  }
+
+  return { cityLower, weather };
 }
 
-const city = argv.city;
-const weather = getWeather(city);
 
-console.log(chalk.blue.bold(`Weather Summary for ${city}`));
-console.log(chalk.green(`Temperature: ${weather.temperature}`));
-console.log(chalk.yellow(`Condition: ${weather.condition}`));
-console.log(chalk.cyan(`Humidity: ${weather.humidity}`));
+// Temperature description
+
+function getHeatDescription(temp) {
+  if (temp >= 100) return "extremely hot";
+  if (temp >= 90) return "very hot";
+  if (temp >= 80) return "hot";
+  if (temp >= 70) return "warm";
+  return "cold";
+}
+
+// Use the unified function
+
+const { cityLower, weather } = validateAndGetWeather(argv.city);
+const cityUpper = argv.city.toUpperCase();
+const description = getHeatDescription(weather);
+
+// Output
+
+console.log(chalk.green.bold("City: ") + chalk.yellow(cityUpper));
+console.log(
+  chalk.blue.bold("Weather: ") +
+    chalk.magenta(`${weather}\u00B0F`) +
+    chalk.cyan(` — It is ${description}.`)
+);
+
+//TEST case-city name : lowercase,uppercase,empty,number and also city not in data
+
+//$ node app.js --city=fairbanks_alaska
+//City: FAIRBANKS_ALASKA
+//Weather: -20°F — It is cold.
+
+//$ node app.js --city=OFallon
+//City: OFALLON
+//Weather: 82°F — It is hot.
+
+//$ node app.js --city=
+//Error: Please provide a city name.
+
+//$ node app.js --city=chennai
+//Error: City not found in weather database.
+
+//$ node app.js --city=123
+//Error: City name cannot be a number.

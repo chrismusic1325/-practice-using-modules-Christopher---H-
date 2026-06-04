@@ -1,0 +1,78 @@
+===========================================
+Weather Application Assignment
+===========================================
+
+Objective:
+Create a Node.js weather application that demonstrates the use of external
+modules, package management, command-line arguments, and formatted console
+output.
+
+Requirements:
+
+1. Install Dependencies
+   - Initialize npm in the project directory.
+   - Install the following packages:
+     - yargs
+     - chalk
+
+2. Import Modules
+   - Import yargs for command-line argument handling.
+   - Import hideBin from yargs/helpers.
+   - Import chalk for styled console output.
+
+3. Accept User Input
+   - Create a required command-line option named "city".
+   - The city argument should be provided when running the application.
+
+4. Validate Input
+   - Display an error if:
+     - The city name is blank.
+     - The city name contains only numbers.
+     - The city does not exist in the weather database.
+
+5. Simulate Weather Data
+   - Create a weather database using hardcoded data.
+   - Store temperature values for multiple cities.
+
+6. Create Temperature Descriptions
+   - Determine a weather description based on temperature.
+   - Example categories:
+     - Extremely Hot
+     - Very Hot
+     - Hot
+     - Warm
+     - Cold
+
+7. Display Weather Information
+   Use chalk to format output displaying:
+   - City Name
+   - Temperature
+   - Temperature Description
+
+8. Test Cases
+   Verify the application works correctly for:
+   - Valid city names
+   - Uppercase city names
+   - Lowercase city names
+   - Blank city names
+   - Numeric city names
+   - Cities not found in the database
+
+Example Commands:
+
+node app.js --city=fairbanks_alaska
+node app.js --city=OFallon
+node app.js --city=123
+node app.js --city=
+node app.js --city=chennai
+
+9. Review package.json
+   Verify the following:
+   - Project name
+   - Version
+   - Dependencies
+   - Main application file
+
+10. Run the Application
+    Execute the application using Node.js and confirm all test cases
+    produce the expected results.
